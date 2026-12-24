@@ -138,9 +138,26 @@ function aboutMotion() {
   }
 }
 
+/* ---------- Our values: bento entrance, once ---------- */
+{
+  const sec = $('.values');
+  if (sec && !reduced) {
+    const once = (trigger, start = 'top 80%') => ({ trigger, start, once: true });
+    gsap.timeline({ scrollTrigger: once(sec) })
+      .from('.val-mask > span', { yPercent: 110, duration: .7, ease: 'power3.out' })
+      .from('.val-intro', { y: 16, opacity: 0, duration: .6, ease: 'power2.out', clearProps: 'transform,opacity' }, .15);
+    gsap.timeline({ scrollTrigger: once('.val-grid') })
+      .from('.val-card--photo', { opacity: 0, scale: .97, duration: .8, ease: 'power3.out', clearProps: 'transform,opacity' })
+      .from('.val-card--light', { opacity: 0, x: 36, duration: .65, ease: 'power3.out', clearProps: 'transform,opacity' }, .15)
+      .from('.val-card--dark', { opacity: 0, y: 32, duration: .65, ease: 'power3.out', clearProps: 'transform,opacity' }, .3)
+      .from('.val-line', { scaleX: 0, duration: .45, ease: 'power2.out', stagger: .15, clearProps: 'transform' }, .45);
+  }
+}
+
 /* ---------- Energy journey: suspended cables, live current ---------- */
 (() => {
-  const sec = $('.journey'), stage = $('.journey__stage'), world = $('.world'), cv = $('#wire'), ctx = cv.getContext('2d');
+  const sec = $('.journey'); if (!sec) return; // pages without the journey (index-2) skip it entirely
+  const stage = $('.journey__stage'), world = $('.world'), cv = $('#wire'), ctx = cv.getContext('2d');
   const stns = $$('.stn'), lits = $$('.stn__lit'), caps = stns.map(s => $$('h3,p', s)), outro = $('.world__outro'), bar = $('.journey__bar i'), intro = $('.world__intro');
   // where the cable enters and leaves each model, and its path across it (fractions of the image)
   const A = [
