@@ -212,3 +212,12 @@ form{background:#fff;color:#000;padding:clamp(24px,3.2vw,56px)}form h3{font-size
  .val-card--light,.val-card--dark{min-height:240px;padding:28px 24px 30px}
 }
 @media(prefers-reduced-motion:reduce){.val-photo img,.val-line,.val-card{transition:none!important}}
+
+/* ---------- Our impact, text-free film (index-2) ---------- */
+.impact--film{background:#fff}
+.impact--film .impact__track{height:440svh}
+.impact--film .impact__stage{perspective:none;background:#000;clip-path:inset(7% 6% round 8px);will-change:clip-path}
+.impact--film .impact__stage:after{display:none}
+.impact--film .impact__stage video{transform-origin:50% 50%;will-change:transform}
+@media(max-width:900px){.impact--film .impact__track{height:360svh}.impact--film .impact__stage{clip-path:inset(5% 22px round 8px)}.impact--film .impact__stage video{object-position:50% center}}
+@media(prefers-reduced-motion:reduce){.impact--film .impact__track{height:auto}.impact--film .impact__stage{position:relative;height:auto;min-height:0;aspect-ratio:16/9;max-height:100svh;clip-path:none;margin:0 var(--gutter);border-radius:8px}}

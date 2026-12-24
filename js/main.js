@@ -289,9 +289,32 @@ function aboutMotion() {
       f.style.visibility = 'visible'; f.style.opacity = o; f.style.transform = `scale(${s.toFixed(4)})`;
     });
   }
-  ScrollTrigger.create({ trigger: track, start: 'top top', end: 'bottom bottom', onUpdate: s => { want = s.progress * D; rail.style.transform = `scaleX(${s.progress})`; }, onRefresh: s => { want = s.progress * D; } });
-  gsap.ticker.add((t, dt) => { if (!on) return; cur += (want - cur) * (1 - Math.exp(-dt / 110)); if (Math.abs(want - cur) < .004) cur = want; paint(cur); if (ready && !v.seeking && Math.abs(v.currentTime - cur) > .03) v.currentTime = Math.min(cur, (v.duration || D) - .06); });
-  paint(0);
+  const film = !!$('.impact--film'); // index-2: text-free cinematic variant
+  const len = () => film && v.duration ? v.duration - .06 : D;
+  ScrollTrigger.create({ trigger: track, start: 'top top', end: 'bottom bottom', onUpdate: s => { want = s.progress * len(); if (rail) rail.style.transform = `scaleX(${s.progress})`; }, onRefresh: s => { want = s.progress * len(); } });
+  if (!film) {
+    gsap.ticker.add((t, dt) => { if (!on) return; cur += (want - cur) * (1 - Math.exp(-dt / 110)); if (Math.abs(want - cur) < .004) cur = want; paint(cur); if (ready && !v.seeking && Math.abs(v.currentTime - cur) > .03) v.currentTime = Math.min(cur, (v.duration || D) - .06); });
+    paint(0); return;
+  }
+  // smoother scrub: a softer, frame-rate independent glide, and a new seek only once the previous frame is on screen
+  let shown = true, fps = 1 / 30;
+  const frameDone = () => { shown = true; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(frameDone); };
+  v.addEventListener('loadeddata', () => { v.requestVideoFrameCallback ? v.requestVideoFrameCallback(frameDone) : v.addEventListener('seeked', () => { shown = true; }); }, { once: true });
+  v.addEventListener('seeked', () => { if (!v.requestVideoFrameCallback) shown = true; });
+  gsap.ticker.add((t, dt) => {
+    if (!on) return;
+    cur += (want - cur) * (1 - Math.exp(-dt / 170)); if (Math.abs(want - cur) < .002) cur = want;
+    if (ready && shown && !v.seeking && Math.abs(v.currentTime - cur) > fps * .5) { shown = false; v.currentTime = Math.min(cur, len()); setTimeout(() => { shown = true; }, 120); }
+  });
+  // the film opens from a framed shot to full bleed on the way in, and settles back into the frame on the way out
+  const stage = $('.impact__stage'), frame = m => `inset(${m ? '5% 22px' : '7% 6%'} round 8px)`;
+  const mm = gsap.matchMedia();
+  mm.add({ m: '(max-width: 900px)', d: '(min-width: 901px)' }, c => {
+    const m = c.conditions.m;
+    gsap.fromTo(stage, { clipPath: frame(m) }, { clipPath: 'inset(0% 0px round 0px)', ease: 'none', scrollTrigger: { trigger: track, start: 'top bottom', end: 'top top', scrub: .6 } });
+    gsap.fromTo(v, { scale: 1.08 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: track, start: 'top bottom', end: 'top top', scrub: .6 } });
+    gsap.fromTo(stage, { clipPath: 'inset(0% 0px round 0px)' }, { clipPath: frame(m), ease: 'none', immediateRender: false, scrollTrigger: { trigger: track, start: 'bottom bottom', end: 'bottom top', scrub: .6 } });
+  });
 })();
 
 /* ---------- Our work ---------- */
