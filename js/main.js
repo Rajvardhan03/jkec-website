@@ -73,66 +73,69 @@ if (!reduced) document.fonts.ready.then(() => {
   ScrollTrigger.refresh();
 });
 function aboutMotion() {
-  const sec = $('.about'), stack = $('.about-stack'), imgs = $$('img', stack), paras = $$('.about-text');
-  // words fill from pale to black as the copy is read
-  const words = paras.map(p => SplitText.create(p, { type: 'words' }).words);
-  const fill = (w, st) => gsap.fromTo(w, { opacity: .16 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { scrub: .4, ...st } });
-  // the photo opens out from a cropped frame as the section arrives
-  gsap.fromTo(stack, { clipPath: 'inset(16% 26% 16% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: sec, start: 'top 92%', end: 'top 8%', scrub: true } });
-  gsap.fromTo(imgs[0], { scale: 1.28 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top top', scrub: true } });
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 901px)', () => {
-    // hold the section while the copy fills in and the photos change
-    fill(words[0], { trigger: sec, start: 'top 55%', end: 'top top' });
-    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top top', end: '+=150%', pin: true, anticipatePin: 1, scrub: true } });
-    imgs.slice(1).forEach((im, i) => {
-      // slanted wipe, the same angle as the bolt in the logo
-      tl.fromTo(im, { clipPath: 'polygon(100% 0%,140% 0%,140% 100%,130% 100%)', scale: 1.22 }, { clipPath: 'polygon(-32% 0%,140% 0%,140% 100%,0% 100%)', scale: 1, duration: 4 }, i * 6)
-        .fromTo(imgs[i], { xPercent: 0 }, { xPercent: -12, duration: 4 }, i * 6);
-    });
-    tl.fromTo(words[1], { opacity: .16 }, { opacity: 1, stagger: .2, duration: 1 }, 2);
-    tl.to({}, { duration: .5 });
-  });
-  mm.add('(max-width: 900px)', () => {
-    words.forEach((w, i) => fill(w, { trigger: paras[i], start: 'top 88%', end: 'bottom 62%' }));
+  const img = $('.about-stack img'), stack = $('.about-stack'), line = $('.about-line');
+  const at = (trigger, start = 'top 82%') => ({ trigger, start, once: true });
+  gsap.from('.about-label', { y: 18, opacity: 0, duration: .9, ease: 'power3.out', scrollTrigger: at('.about-label', 'top 90%') });
+  gsap.from([...$$('.about-text'), $('.about-copy .text-link')], { y: 30, opacity: 0, duration: 1, ease: 'power3.out', stagger: .16, delay: .35, clearProps: 'transform,opacity', scrollTrigger: at('.about-text') });
+  // image opens left to right behind a thin red line that rides its edge, then fades
+  const tl = gsap.timeline({ scrollTrigger: at('.about-media', 'top 80%') });
+  tl.fromTo(stack, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'power3.inOut' }, 0)
+    .fromTo(line, { left: '0%', xPercent: 0, opacity: 1 }, { left: '100%', xPercent: -100, duration: 1.6, ease: 'power3.inOut' }, 0)
+    .to(line, { opacity: 0, duration: .35, ease: 'power1.out' }, 1.55);
+  // slow parallax and a settling zoom inside the frame
+  gsap.fromTo(img, { yPercent: -7, scale: 1.2 }, { yPercent: 7, scale: 1, ease: 'none', scrollTrigger: { trigger: '.about-media', start: 'top bottom', end: 'bottom top', scrub: true } });
+  // statistics
+  gsap.from('.stat', { y: 36, opacity: 0, duration: 1, ease: 'power3.out', stagger: .14, clearProps: 'transform,opacity', scrollTrigger: at('.stats', 'top 88%') });
+  $$('.stat strong').forEach((el, i) => {
+    const trig = at('.stats', 'top 88%'), delay = i * .14 + .15;
+    if (el.dataset.count) {
+      const end = +el.dataset.count, suf = el.dataset.suffix || '', o = { v: 0 };
+      el.textContent = '0' + suf;
+      gsap.to(o, { v: end, duration: 2, delay, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(o.v) + suf; }, scrollTrigger: trig });
+    } else {
+      const sp = SplitText.create(el, { type: 'chars', mask: 'chars' });
+      gsap.from(sp.chars, { yPercent: 115, duration: 1.1, delay, ease: 'expo.out', stagger: .07, onComplete: () => sp.revert(), scrollTrigger: trig });
+    }
   });
 }
-if (reduced) $$('.about-stack img').slice(1).forEach(i => i.remove());
 
-/* ---------- Services ---------- */
+/* ---------- Expertise ---------- */
 {
-  const panels = $$('.panel'); let open = 0, hover = 0;
-  const loops = panels.map((p, i) => {
-    const tl = gsap.timeline({ paused: true }), f = $$('.f path', p);
-    if (reduced) { if (i === 3) wave(p, 0); return tl; }
-    if (i === 3) {
-      tl.to($('.rotor', p), { rotation: 360, svgOrigin: '70 60', duration: 2.4, ease: 'none', repeat: -1 }, 0);
-      const s = { t: 0 }; tl.to(s, { t: Math.PI * 2, duration: 1.6, ease: 'none', repeat: -1, onUpdate: () => wave(p, s.t) }, 0);
-    } else {
-      f.forEach((l, k) => { l.setAttribute('pathLength', 100); l.style.strokeDasharray = '26 74'; tl.fromTo(l, { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: i === 0 ? 1.5 : 1.8, ease: 'none', repeat: -1 }, k * .12); });
-      if (i === 2) { tl.fromTo($('.panto', p), { x: -40 }, { x: 640, duration: 5, ease: 'none', repeat: -1 }, 0); tl.to($('.spark', p), { attr: { r: 8 }, duration: .07, repeat: -1, yoyo: true, repeatDelay: .23 }, 0); }
+  const items = $$('.svc'), imgs = $$('.exp-media img'), bar = $('.svc-bar');
+  let open = 0, hover = 0, prevT = 0, by = 0, bh = 0, ty = 0, th = 0, until = 0, running = false;
+  const paint = () => { bar.style.transform = `translateY(${by}px)`; bar.style.height = bh + 'px'; };
+  const target = () => { const li = items[open]; ty = li.offsetTop; th = li.offsetHeight - 1; };
+  const step = () => {
+    target(); by += (ty - by) * .16; bh += (th - bh) * .16; paint();
+    if (performance.now() > until && Math.abs(ty - by) < .4 && Math.abs(th - bh) < .4) { by = ty; bh = th; paint(); gsap.ticker.remove(step); running = false; }
+  };
+  const snap = () => { target(); by = ty; bh = th; paint(); };
+  const glide = () => { if (reduced) return snap(); until = performance.now() + 750; if (!running) { running = true; gsap.ticker.add(step); } };
+  function select(i, focus) {
+    if (i !== open) {
+      const prev = open; open = i;
+      items.forEach((li, k) => { li.classList.toggle('is-active', k === i); $('button', li).setAttribute('aria-expanded', k === i); });
+      // the outgoing photo stays opaque until the new one has faded in, so there is no dip to black
+      imgs.forEach((im, k) => { im.classList.toggle('is-active', k === i); im.classList.toggle('is-prev', k === prev); });
+      clearTimeout(prevT); prevT = setTimeout(() => imgs[prev].classList.remove('is-prev'), 1100);
+      glide();
     }
-    return tl;
-  });
-  function wave(p, t) {
-    $$('.wave path', p).forEach((w, k) => { let d = ''; for (let x = 118; x <= 600; x += 7) d += (d ? 'L' : 'M') + x + ' ' + (60 - Math.sin((x - 118) / 34 - t + k * 2.094) * 40 * clamp((x - 118) / 90)).toFixed(1); w.setAttribute('d', d); });
+    if (focus) $('button', items[i]).focus();
   }
-  let visible = false;
-  const run = () => loops.forEach((l, i) => (visible && i === open) ? l.play() : l.pause());
-  function select(i) {
-    if (i === open) return; open = i;
-    panels.forEach((p, k) => { p.classList.toggle('is-open', k === i); $('button', p).setAttribute('aria-expanded', k === i); });
-    run(); if (small()) setTimeout(() => ScrollTrigger.refresh(), 850);
-  }
-  panels.forEach((p, i) => {
-    p.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || small()) return; clearTimeout(hover); hover = setTimeout(() => select(i), 140); });
-    p.addEventListener('pointerleave', () => clearTimeout(hover));
-    const b = $('button', p); b.addEventListener('click', () => select(i));
-    b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = (i + d + 4) % 4; select(n); $('button', panels[n]).focus(); });
-    if (!reduced) p.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = p.getBoundingClientRect(); gsap.to($('.panel__img', p), { x: ((e.clientX - r.left) / r.width - .5) * -22, y: ((e.clientY - r.top) / r.height - .5) * -14, duration: 1.1, ease: 'power3.out', overwrite: 'auto' }); });
+  items.forEach((li, i) => {
+    li.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; clearTimeout(hover); hover = setTimeout(() => select(i), 90); });
+    li.addEventListener('pointerleave', () => clearTimeout(hover));
+    li.addEventListener('click', e => { if (!e.target.closest('.svc__go')) select(i); });
+    $('button', li).addEventListener('keydown', e => {
+      const n = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: items.length - 1 }[e.key];
+      if (n === undefined) return; e.preventDefault(); select((n + items.length) % items.length, true);
+    });
   });
-  new IntersectionObserver(e => { visible = e[0].isIntersecting; run(); }, { threshold: .1 }).observe($('.panels'));
-  if (!reduced && !small()) gsap.from(panels, { yPercent: 34, clipPath: 'inset(0% 0% 100% 0%)', duration: 1.25, ease: 'expo.out', stagger: .1, clearProps: 'transform,clipPath', scrollTrigger: { trigger: '.panels', start: 'top 84%' } });
+  snap(); addEventListener('resize', snap); document.fonts.ready.then(snap);
+  if (!reduced) {
+    gsap.from('.exp-media', { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.5, ease: 'power3.inOut', scrollTrigger: { trigger: '.exp-grid', start: 'top 80%', once: true } });
+    gsap.from(items, { y: 34, opacity: 0, duration: 1, ease: 'power3.out', stagger: .12, clearProps: 'transform,opacity', scrollTrigger: { trigger: '.exp-listwrap', start: 'top 82%', once: true } });
+  }
 }
 
 /* ---------- Energy journey: suspended cables, live current ---------- */
