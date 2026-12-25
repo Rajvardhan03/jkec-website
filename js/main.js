@@ -394,7 +394,7 @@ function aboutMotion() {
 
 /* ---------- Our work ---------- */
 const sheet = $('#sheet'); let from = null;
-{
+if ($('#rail')) { // index.html: the sideways project rail
   const rail = $('#rail'), cards = $$('.card'), prev = $('#prev'), next = $('#next');
   const par = () => {
     prev.disabled = rail.scrollLeft < 3; next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 3;
@@ -417,6 +417,67 @@ const sheet = $('#sheet'); let from = null;
     if (state) Flip.from(state, { duration: .75, ease: 'power3.inOut', stagger: .03, scale: true, absoluteOnLeave: true, onEnter: el => gsap.fromTo(el, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', clearProps: 'all' }), onLeave: el => gsap.to(el, { opacity: 0, duration: .25 }), onComplete: () => { gsap.set(cards, { clearProps: 'transform,opacity,position,width,height,top,left' }); par(); } }); else par();
   }));
   if (!reduced) gsap.from(cards.slice(0, 4), { x: 180, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: .09, clearProps: 'transform,opacity', scrollTrigger: { trigger: rail, start: 'top 82%' } });
+}
+/* ---------- Our work, index-2: filtered showcase, three projects at a time ---------- */
+if ($('#pw-grid')) {
+  const sec = $('.pw'), grid = $('#pw-grid'), cards = $$('.card', grid), btns = $$('.pw-filters button', sec), bar = $('.pw-filters__bar', sec);
+  const prevB = $('.pw-prev', sec), nextB = $('.pw-next', sec), cur = $('.pw-count b', sec), tot = $('.pw-count span', sec);
+  const swipe = () => innerWidth <= 700;
+  let filter = 'all', page = 0, pages = [], busy = false;
+  const match = c => filter === 'all' || c.dataset.cat === filter || c.dataset.status === filter;
+  // split into groups of at most three, as even as possible (4 -> 2 + 2, 11 -> 3 + 3 + 3 + 2)
+  const chunk = list => { if (swipe()) return [list]; const n = Math.ceil(list.length / 3) || 1, out = []; let i = 0; for (let k = 0; k < n; k++) { const size = Math.ceil((list.length - i) / (n - k)); out.push(list.slice(i, i + size)); i += size; } return out; };
+  function layout() {
+    pages = chunk(cards.filter(match)); page = Math.min(page, pages.length - 1);
+    const show = pages[page] || [];
+    cards.forEach(c => { const i = show.indexOf(c); c.hidden = i < 0; c.style.order = i < 0 ? '' : i; c.classList.toggle('is-feature', i === 0); });
+    grid.dataset.n = swipe() ? 'all' : show.length;
+    cur.textContent = page + 1; tot.textContent = pages.length;
+    prevB.disabled = page === 0; nextB.disabled = page >= pages.length - 1;
+    if (swipe()) grid.scrollLeft = 0;
+    return show;
+  }
+  const moveBar = (b, now) => { const to = { x: b.offsetLeft, width: b.offsetWidth }; reduced || now ? gsap.set(bar, to) : gsap.to(bar, { ...to, duration: .55, ease: 'power3.inOut' }); };
+  const reveal = (list, d = 0) => {
+    if (reduced) return;
+    list.forEach((c, i) => {
+      gsap.fromTo($('.card__img', c), { clipPath: 'inset(100% 0% 0% 0%)', y: 30 }, { clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 1, ease: 'expo.out', delay: d + i * .12, clearProps: 'clipPath,transform' });
+      gsap.fromTo($$('.pw-card__body > *', c), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out', stagger: .06, delay: d + .25 + i * .12, clearProps: 'transform,opacity' });
+    });
+  };
+  // filters: projects re-flow into place with Flip
+  btns.forEach(b => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-pressed') === 'true' || busy) return;
+    btns.forEach(x => x.setAttribute('aria-pressed', x === b)); moveBar(b); filter = b.dataset.filter; page = 0;
+    if (reduced) return void layout();
+    const state = Flip.getState(cards, { props: 'opacity' }), h0 = grid.offsetHeight; layout(); busy = true;
+    const h1 = grid.offsetHeight; gsap.fromTo(grid, { height: h0 }, { height: h1, duration: .7, ease: 'power3.inOut', clearProps: 'height' }); // no jump while cards fly
+    Flip.from(state, { duration: .7, ease: 'power3.inOut', absolute: true, stagger: .03, scale: false,
+      onEnter: els => gsap.fromTo(els, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: .55, ease: 'power3.out', stagger: .06, delay: .2 }),
+      onLeave: els => gsap.to(els, { opacity: 0, y: -12, duration: .3, ease: 'power1.in' }),
+      onComplete: () => { gsap.set(cards, { clearProps: 'transform,opacity,position,width,height,top,left' }); busy = false; } });
+  }));
+  // pages: the current group steps aside, the next one is unmasked
+  const go = d => {
+    const to = page + d; if (busy || to < 0 || to >= pages.length) return;
+    const out = pages[page]; page = to;
+    if (reduced) return void layout();
+    busy = true;
+    gsap.to(out, { opacity: 0, x: -36 * d, duration: .35, ease: 'power2.in', stagger: .05, onComplete: () => { gsap.set(out, { clearProps: 'opacity,transform' }); reveal(layout()); busy = false; } });
+  };
+  prevB.addEventListener('click', () => go(-1)); nextB.addEventListener('click', () => go(1));
+  grid.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openSheet(c); });
+  let wasSwipe = swipe();
+  addEventListener('resize', () => { if (swipe() !== wasSwipe) { wasSwipe = swipe(); page = 0; layout(); } moveBar(btns.find(x => x.getAttribute('aria-pressed') === 'true'), true); });
+  layout(); moveBar(btns[0], true); document.fonts.ready.then(() => moveBar(btns.find(x => x.getAttribute('aria-pressed') === 'true'), true));
+  if (!reduced) {
+    const st = { trigger: sec, start: 'top 78%', once: true };
+    gsap.from($('.pw-mask > span', sec), { yPercent: 110, duration: .9, ease: 'power3.out', scrollTrigger: st });
+    gsap.from([$('.pw-label', sec), ...btns, bar], { opacity: 0, y: 10, duration: .5, ease: 'power2.out', stagger: .06, delay: .2, scrollTrigger: { ...st } });
+    const first = cards.filter(c => !c.hidden);
+    first.forEach(c => { gsap.set($('.card__img', c), { clipPath: 'inset(100% 0% 0% 0%)' }); gsap.set($$('.pw-card__body > *', c), { opacity: 0 }); });
+    ScrollTrigger.create({ trigger: grid, start: 'top 82%', once: true, onEnter: () => reveal(first) });
+  }
 }
 const inset = r => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)`;
 function openSheet(c) {
