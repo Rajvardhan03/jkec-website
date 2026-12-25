@@ -154,6 +154,81 @@ function aboutMotion() {
   }
 }
 
+/* ---------- Why choose JKEC: a circuit that comes alive with the scroll ---------- */
+(() => {
+  const sec = $('.why'); if (!sec) return;
+  const stage = $('.why__stage', sec), svg = $('.why__wires', sec), items = $$('.why__item', sec);
+  const NS = 'http://www.w3.org/2000/svg', HEAD = 30;
+  // routes traced from the reference artwork (2098 x 749): from the tap on the conduit or box, along to each point
+  const ROUTES = [
+    { d: 'M1615,169 H1484 L1456,198 H790', node: [1615, 169] },
+    { d: 'M1827,313 H1715 L1684,342 H860', node: [1827, 313] },
+    { d: 'M1842,423 H1790 L1742,482 H950', node: [1842, 423] },
+    { d: 'M1875,588 L1850,622 H1060', node: null }
+  ];
+  const mk = (tag, cls, parent) => { const e = document.createElementNS(NS, tag); if (cls) e.setAttribute('class', cls); parent.appendChild(e); return e; };
+  const wires = items.map(() => { const g = mk('g', '', svg); const w = { g, base: mk('path', 'w-base', g), lit: mk('path', 'w-lit', g), head: mk('path', 'w-head', g), amb: mk('path', 'w-head', g), node: mk('circle', 'w-node', g), L: 1 }; w.node.setAttribute('r', 6); return w; });
+  const prog = items.map(() => reduced ? 1 : 0);
+  let head = HEAD;
+  function render() {
+    wires.forEach((w, k) => {
+      const p = prog[k];
+      w.lit.style.strokeDashoffset = w.L * (1 - p);
+      w.head.style.strokeDashoffset = head - p * w.L; w.head.style.opacity = p > .002 && p < .998 ? 1 : 0;
+      w.g.classList.toggle('is-on', p > .01);
+    });
+  }
+  function build() {
+    const mob = innerWidth <= 760;
+    if (mob) { // a rule under each point, current running in from the right
+      const s = stage.getBoundingClientRect(); svg.setAttribute('viewBox', `0 0 ${s.width} ${s.height}`); svg.setAttribute('preserveAspectRatio', 'none'); head = 22;
+      wires.forEach((w, k) => { const r = items[k].getBoundingClientRect(), y = Math.round(r.bottom - s.top) - .5, x0 = r.left - s.left, x1 = s.width - 22; setD(w, `M${x1},${y} L${x0},${y}`); w.node.style.display = 'none'; });
+    } else {
+      svg.setAttribute('viewBox', '0 0 2098 749'); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); head = HEAD;
+      wires.forEach((w, k) => { const R = ROUTES[k]; setD(w, R.d); w.node.style.display = R.node ? '' : 'none'; if (R.node) { w.node.setAttribute('cx', R.node[0]); w.node.setAttribute('cy', R.node[1]); } });
+    }
+    render();
+  }
+  function setD(w, d) {
+    [w.base, w.lit, w.head, w.amb].forEach(p => p.setAttribute('d', d));
+    w.L = w.base.getTotalLength();
+    w.lit.style.strokeDasharray = `${w.L} ${w.L + 10}`; w.head.style.strokeDasharray = w.amb.style.strokeDasharray = `${head} ${w.L + head}`;
+    w.amb.style.opacity = 0;
+  }
+  build(); addEventListener('resize', build); document.fonts.ready.then(build);
+  if (reduced) { sec.classList.add('is-live'); return; }
+
+  // heading
+  const once = { trigger: sec, start: 'top 80%', once: true };
+  gsap.from($$('.why__mask > span', sec), { yPercent: 110, duration: .9, ease: 'power3.out', stagger: .1, scrollTrigger: once });
+  gsap.from($('.why__rule', sec), { scaleX: 0, duration: .6, ease: 'power2.out', delay: .45, scrollTrigger: { ...once } });
+
+  // tied to scroll: the box lamp comes on, then each pulse arrives and lights its point, top to bottom
+  gsap.set(items, { '--on': 0 }); items.forEach(it => gsap.set($$('h3,p', it), { opacity: 0, y: 12 }));
+  let done = false;
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: sec, start: 'top 75%', end: 'bottom 92%', scrub: .8 },
+    onUpdate() { sec.classList.toggle('is-live', this.progress() > .01); done = this.progress() > .999; }
+  });
+  items.forEach((it, k) => {
+    const o = { p: 0 }, at = .15 + k;
+    tl.to(o, { p: 1, duration: 1, ease: 'power1.inOut', onUpdate: () => { prog[k] = o.p; render(); } }, at)
+      .to(it, { '--on': 1, duration: .35, ease: 'power2.out' }, at + .85)
+      .to($$('h3,p', it), { opacity: 1, y: 0, duration: .45, stagger: .08, ease: 'power2.out' }, at + .88);
+  });
+
+  // a single pulse along one route (ambient, and on hover)
+  const pulse = (k, dur = 1.1) => { const w = wires[k], o = { p: 0 }; gsap.to(o, { p: 1, duration: dur, ease: 'power1.inOut', onStart: () => { w.amb.style.opacity = 1; }, onUpdate: () => { w.amb.style.strokeDashoffset = head - o.p * w.L; }, onComplete: () => { w.amb.style.opacity = 0; } }); };
+  items.forEach((it, k) => {
+    it.addEventListener('pointerenter', () => { wires[k].g.classList.add('is-hot'); if (done) pulse(k, .8); });
+    it.addEventListener('pointerleave', () => wires[k].g.classList.remove('is-hot'));
+  });
+  let on = false, timer = null;
+  const loop = () => { timer = gsap.delayedCall(2.6 + Math.random() * 2.8, () => { if (on && done) pulse(Math.random() * items.length | 0); loop(); }); };
+  new IntersectionObserver(e => { on = e[0].isIntersecting; if (on && !timer) loop(); else if (!on && timer) { timer.kill(); timer = null; } }).observe(sec);
+})();
+
 /* ---------- Energy journey: suspended cables, live current ---------- */
 (() => {
   const sec = $('.journey'); if (!sec) return; // pages without the journey (index-2) skip it entirely
