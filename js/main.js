@@ -528,8 +528,40 @@ if ($('.cl-track')) {
   }
 }
 
-/* ---------- Contact ---------- */
-{
+/* ---------- Call to action, index-2: the line is drawn, then current runs through the transformer ---------- */
+if ($('.cta')) {
+  const sec = $('.cta'), parts = $$('.cta__wire .cw path, .cta__wire .cw rect', sec), pulse = $('.cw-pulse', sec), tx = $('.cw-tx', sec);
+  if (!reduced) {
+    const st = { trigger: sec, start: 'top 80%', once: true };
+    gsap.timeline({ scrollTrigger: st })
+      .from($('.cta__mask > span', sec), { yPercent: 105, opacity: 0, duration: .9, ease: 'power3.out' })
+      .from($('.cta__rule', sec), { scaleY: 0, duration: .5, ease: 'power2.out' }, .35)
+      .from([$('.cta__text', sec), $('.cta__btn', sec)], { opacity: 0, y: 14, duration: .6, ease: 'power3.out', stagger: .14, clearProps: 'opacity,transform' }, .45);
+    // draw the single-line diagram from left to right
+    const draw = gsap.timeline({ paused: true });
+    parts.forEach(el => {
+      const L = el.getTotalLength(), b = el.getBBox();
+      gsap.set(el, { strokeDasharray: L, strokeDashoffset: L });
+      draw.to(el, { strokeDashoffset: 0, duration: Math.max(.3, b.width / 1042 * 1.8), ease: 'none' }, b.x / 1042 * 1.8);
+    });
+    gsap.set(pulse, { opacity: 0 });
+    const PL = pulse.getTotalLength(), HEAD = 26;
+    pulse.style.strokeDasharray = `${HEAD} ${PL + HEAD}`;
+    let on = false, timer = null, ready = false;
+    const run = () => {
+      const o = { p: 0 };
+      gsap.to(o, { p: 1, duration: 2.6, ease: 'power1.inOut', onStart: () => gsap.set(pulse, { opacity: 1 }),
+        onUpdate: () => { pulse.style.strokeDashoffset = HEAD - o.p * PL; const x = pulse.getPointAtLength(Math.max(0, o.p * PL - HEAD / 2)).x; tx.classList.toggle('is-lit', x > 548 && x < 604); },
+        onComplete: () => { gsap.set(pulse, { opacity: 0 }); tx.classList.remove('is-lit'); } });
+    };
+    const loop = () => { timer = gsap.delayedCall(4.5, () => { if (on && ready) run(); loop(); }); };
+    ScrollTrigger.create({ ...st, start: 'top 85%', onEnter: () => draw.play().then(() => { ready = true; run(); }) });
+    new IntersectionObserver(e => { on = e[0].isIntersecting; if (on && !timer) loop(); else if (!on && timer) { timer.kill(); timer = null; } }).observe(sec);
+  }
+}
+
+/* ---------- Contact (index.html form) ---------- */
+if ($('#enquiry')) {
   const f = $('#enquiry'), st = $('#status'), rules = [['name', '#e-name', v => v.trim() ? '' : 'Enter your name'], ['email', '#e-email', v => /^\S+@\S+\.\S+$/.test(v) ? '' : 'Enter an email address, such as name@company.com'], ['message', '#e-msg', v => v.trim() ? '' : 'Describe the project in a line or two']];
   const check = r => { const el = f.elements[r[0]], m = r[2](el.value), e = $(r[1]); e.textContent = m; el.setAttribute('aria-invalid', !!m); el.setAttribute('aria-describedby', e.id); return !m; };
   rules.forEach(r => f.elements[r[0]].addEventListener('input', () => { if (f.elements[r[0]].getAttribute('aria-invalid') === 'true') check(r); }));
@@ -539,7 +571,40 @@ if ($('.cl-track')) {
     if (e.submitter?.value === 'wa') { st.textContent = 'WhatsApp is opening with your enquiry. Press send there to finish.'; const a = document.createElement('a'); a.href = 'https://wa.me/919799080907?text=' + encodeURIComponent(body); a.target = '_blank'; a.rel = 'noopener'; a.click(); }
     else { st.textContent = 'Your email app is opening with the enquiry. Press send there to finish.'; location.href = 'mailto:info@jkecllp.com?subject=' + encodeURIComponent('Project enquiry: ' + d.get('service')) + '&body=' + encodeURIComponent(body); }
   });
-  $('#year').textContent = new Date().getFullYear();
+}
+$('#year').textContent = new Date().getFullYear();
+
+/* ---------- Contact, index-2: underline form, sent through the visitor's email app ---------- */
+if ($('#ct-form')) {
+  const sec = $('.ct'), f = $('#ct-form'), st = $('#ct-status');
+  const rules = [
+    ['name', v => v.trim().length >= 2 ? '' : 'Enter your name'],
+    ['email', v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Enter an email address, such as name@company.com'],
+    ['phone', v => { const d = v.replace(/\D/g, ''); return /^[+\d\s()-]+$/.test(v.trim()) && d.length >= 10 && d.length <= 13 ? '' : 'Enter a phone number with at least 10 digits, such as +91 97990 80907'; }],
+    ['service', v => v ? '' : 'Choose the service you need'],
+    ['message', v => v.trim().length >= 10 ? '' : 'Describe the project in a line or two']
+  ];
+  const err = n => $('#ce-' + (n === 'message' ? 'msg' : n));
+  const check = ([n, test]) => { const el = f.elements[n], m = test(el.value); err(n).textContent = m; el.setAttribute('aria-invalid', !!m); return !m; };
+  rules.forEach(r => { const el = f.elements[r[0]]; el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { if (el.getAttribute('aria-invalid') === 'true') check(r); }); el.addEventListener('blur', () => { if (el.value) check(r); }); });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = rules.filter(r => !check(r));
+    if (bad.length) { f.elements[bad[0][0]].focus(); st.textContent = bad.length === 1 ? 'One field needs attention.' : bad.length + ' fields need attention.'; return; }
+    const d = new FormData(f), body = `Hello JKEC team,\n\n${d.get('message').trim()}\n\nService: ${d.get('service')}\nName: ${d.get('name').trim()}\nEmail: ${d.get('email').trim()}\nPhone: ${d.get('phone').trim()}`;
+    st.textContent = 'Your email app is opening with the enquiry filled in. Press send there to finish.';
+    location.href = 'mailto:info@jkecllp.com?subject=' + encodeURIComponent('Project enquiry: ' + d.get('service')) + '&body=' + encodeURIComponent(body);
+  });
+  if (!reduced) {
+    const at = { trigger: sec, start: 'top 78%', once: true };
+    gsap.timeline({ scrollTrigger: at })
+      .from($('.ct__mask > span', sec), { yPercent: 110, duration: .8, ease: 'power3.out' })
+      .from([...$$('.ct__lines li', sec), ...$$('.ct__addr', sec)], { opacity: 0, y: 14, duration: .55, ease: 'power2.out', stagger: .08, clearProps: 'opacity,transform' }, .2)
+      .from($('.ct__map', sec), { opacity: 0, duration: .8, ease: 'power1.out', clearProps: 'opacity' }, .5)
+      .from(f, { opacity: 0, y: 28, duration: .8, ease: 'power3.out', clearProps: 'opacity,transform' }, .15)
+      .fromTo($('.ct__accent', sec), { scaleY: 0, transformOrigin: '50% 0%' }, { scaleY: 1, duration: .5, ease: 'power2.out' }, .35)
+      .from($('.ct__accent', sec), { y: 60, duration: .9, ease: 'power3.out' }, .35);
+  }
 }
 addEventListener('load', () => ScrollTrigger.refresh());
 })();
