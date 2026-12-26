@@ -311,3 +311,17 @@ form{background:#fff;color:#000;padding:clamp(24px,3.2vw,56px)}form h3{font-size
  .pw-foot{flex-direction:column;align-items:flex-start;gap:12px}.pw-note{text-align:left}.pw-pager{display:none}
 }
 @media(prefers-reduced-motion:reduce){.pw .card__img img,.pw-card__go,.pw .card__title{transition:none!important}}
+
+/* ---------- Our clients: one-at-a-time logo carousel (index-2) ---------- */
+.cl{background:#fff;color:#000;text-align:center;padding:clamp(40px,3.6vw,60px) var(--gutter);overflow-x:clip}
+.cl-title{font-size:clamp(30px,2.9vw,52px);line-height:1.05;letter-spacing:-.04em;font-weight:700;margin-bottom:clamp(16px,1.8vw,30px)}
+.cl-mask{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}.cl-mask>span{display:block}
+.cl-title em{font-style:normal;color:var(--red)}
+.cl-view{--v:5;position:relative;max-width:1240px;margin:0 auto;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%)}
+.cl-track{display:flex;list-style:none;margin:0;padding:0;will-change:transform}
+.cl-track li{flex:0 0 calc(100% / var(--v));display:flex;align-items:center;justify-content:center;height:clamp(104px,8.4vw,132px)}
+.cl-track img{height:clamp(96px,7.8vw,124px);width:auto;max-width:88%;object-fit:contain;user-select:none}
+.cl-track img.cl-tight{transform:scale(.8)} /* full-bleed marks, sized down to sit level with the padded ones */
+@media(max-width:1100px){.cl-view{--v:3}}
+@media(max-width:600px){.cl-view{--v:2}.cl-track img{height:clamp(84px,25vw,104px)}.cl-track li{height:clamp(92px,27vw,112px)}}
+@media(prefers-reduced-motion:reduce){.cl-view{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.cl-track li{scroll-snap-align:start}}

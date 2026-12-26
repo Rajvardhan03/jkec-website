@@ -56,9 +56,9 @@ document.addEventListener('click', e => {
 {
   const v = $('#banner'), b = $('#video-toggle'); let held = reduced; v.muted = true;
   if (reduced) { v.autoplay = false; v.pause(); }
-  const sync = () => { b.textContent = v.paused ? '▶' : 'Ⅱ'; b.setAttribute('aria-label', v.paused ? 'Play banner video' : 'Pause banner video'); };
+  const sync = () => { if (!b) return; b.textContent = v.paused ? '▶' : 'Ⅱ'; b.setAttribute('aria-label', v.paused ? 'Play banner video' : 'Pause banner video'); };
   v.addEventListener('play', sync); v.addEventListener('pause', sync);
-  b.addEventListener('click', () => { if (v.paused) { held = false; v.play().catch(sync); } else { held = true; v.pause(); } });
+  if (b) b.addEventListener('click', () => { if (v.paused) { held = false; v.play().catch(sync); } else { held = true; v.pause(); } }); // index-2 has no toggle
   new IntersectionObserver(e => { if (e[0].isIntersecting) { if (!held) v.play().catch(sync); } else v.pause(); }, { threshold: .06 }).observe($('.hero'));
   sync();
 }
@@ -507,6 +507,26 @@ if (!reduced) $$('.marquee').forEach(m => {
   new IntersectionObserver(e => on = e[0].isIntersecting).observe(m);
   gsap.ticker.add((t, dt) => { if (!on || !w) return; hold += ((over ? 0 : 1) - hold) * .08; boost += (Math.min(9, Math.abs(lenis?.velocity || 0) * .16) - boost) * .1; x = (x + (logos ? .075 : .06) * dt * hold * (1 + boost)) % w; const tx = dir > 0 ? -x : x - w; uls.forEach(u => u.style.transform = `translate3d(${tx.toFixed(2)}px,0,0)`); });
 });
+
+/* ---------- Our clients, index-2: logos step in one at a time ---------- */
+if ($('.cl-track')) {
+  const sec = $('.cl'), track = $('.cl-track', sec);
+  let on = false, busy = false, timer = null;
+  // shift by one slot; a clone of the leaving logo walks in on the right, then the original takes its place
+  const step = () => {
+    if (busy) return; busy = true;
+    const first = track.firstElementChild, ghost = first.cloneNode(true);
+    ghost.setAttribute('aria-hidden', 'true'); $('img', ghost).alt = ''; track.append(ghost);
+    gsap.to(track, { x: -first.offsetWidth, duration: 1.1, ease: 'power2.inOut', onComplete: () => { track.append(first); ghost.remove(); gsap.set(track, { x: 0 }); busy = false; } });
+  };
+  const loop = () => { timer = gsap.delayedCall(2.6, () => { if (on && !document.hidden) step(); loop(); }); };
+  if (!reduced) {
+    new IntersectionObserver(e => { on = e[0].isIntersecting; if (on && !timer) loop(); else if (!on && timer) { timer.kill(); timer = null; } }).observe(sec);
+    const st = { trigger: sec, start: 'top 82%', once: true };
+    gsap.from($('.cl-mask > span', sec), { yPercent: 110, duration: .9, ease: 'power3.out', scrollTrigger: st });
+    gsap.from($$('img', track), { opacity: 0, y: 14, duration: .7, ease: 'power2.out', stagger: .08, delay: .2, clearProps: 'opacity,transform', scrollTrigger: { ...st } });
+  }
+}
 
 /* ---------- Contact ---------- */
 {
