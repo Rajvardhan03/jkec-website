@@ -606,5 +606,17 @@ if ($('#ct-form')) {
       .from($('.ct__accent', sec), { y: 60, duration: .9, ease: 'power3.out' }, .35);
   }
 }
+/* ---------- Footer (.ft): one-time column reveal + underline draw ---------- */
+if ($('.ft')) {
+  const ft = $('.ft'), cols = $$('.ft__col', ft), heads = $$('.ft__h', ft);
+  if (!reduced) {
+    gsap.set(cols, { autoAlpha: 0, y: 18 }); gsap.set(heads, { '--ftl': 0 });
+    ScrollTrigger.create({ trigger: ft, start: 'top 88%', once: true, onEnter: () => {
+      gsap.timeline()
+        .to(cols, { autoAlpha: 1, y: 0, duration: .6, stagger: .1, ease: 'power2.out', clearProps: 'transform,opacity,visibility' })
+        .to(heads, { '--ftl': 1, duration: .6, stagger: .1, ease: 'power2.out' }, .2);
+    } });
+  }
+}
 addEventListener('load', () => ScrollTrigger.refresh());
 })();
