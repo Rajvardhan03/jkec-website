@@ -1,0 +1,23 @@
+/* About page (about.html) only. Header comes from style.css + header-pill.css. */
+.page-about{background:#000}
+.ab-hero{--hh:clamp(80px,6vw,104px);--band:360px;position:relative;isolation:isolate;overflow:hidden;height:calc(var(--hh) + var(--band));background:#0a0a0a;color:#fff}
+.ab-hero__media{position:absolute;inset:-6% 0;z-index:-2}
+.ab-hero__media img{width:100%;height:100%;object-fit:cover;object-position:62% 68%}
+/* left-side shade for the copy (the header brings its own top fade) */
+.ab-hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.38) 24%,rgba(0,0,0,.08) 46%,transparent 60%)}
+.ab-hero__body{position:absolute;left:0;right:0;bottom:0;height:var(--band);display:flex;flex-direction:column;justify-content:center;padding:0 var(--gutter)}
+.ab-hero__title{font-size:clamp(40px,3.9vw,70px);font-weight:700;line-height:1.08;letter-spacing:-.035em}
+.ab-hero__mask{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.ab-hero__mask>span{display:inline-block}
+.ab-hero__title em{font-style:normal;color:var(--red)}
+.ab-hero__sub{margin-top:clamp(10px,.9vw,16px);font-size:clamp(16px,1.25vw,22px);line-height:1.4;color:rgba(255,255,255,.86);letter-spacing:-.01em}
+
+/* hidden until GSAP runs; the no-JS / reduced-motion page shows everything */
+.js .ab-hero__media{opacity:0}
+.js .ab-hero__mask>span{transform:translateY(110%)}
+.js .ab-hero__sub{opacity:0}
+
+@media(max-width:1020px){.ab-hero{--hh:77px;--band:320px}}
+@media(max-width:700px){.ab-hero{--hh:77px;--band:280px}.ab-hero__media img{object-position:93% 66%}
+ .ab-hero:before{background:linear-gradient(90deg,rgba(0,0,0,.66) 0%,rgba(0,0,0,.38) 55%,rgba(0,0,0,.1) 100%)}}
+@media(prefers-reduced-motion:reduce){.js .ab-hero__media,.js .ab-hero__sub{opacity:1}.js .ab-hero__mask>span{transform:none}}

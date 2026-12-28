@@ -299,7 +299,7 @@ function aboutMotion() {
     }
   }
   const st = (c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); };
-  const glow = (x, y, r, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,225,215,${a})`); g.addColorStop(.16, `rgba(249,29,29,${a * .75})`); g.addColorStop(1, 'rgba(249,29,29,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+  const glow = (x, y, r, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,225,215,${a})`); g.addColorStop(.16, `rgba(140,16,14,${a * .75})`); g.addColorStop(1, 'rgba(140,16,14,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
   function arc(x1, y1, x2, y2, j) { ctx.beginPath(); ctx.moveTo(x1, y1); for (let i = 1; i < 7; i++) { const t = i / 7; ctx.lineTo(lerp(x1, x2, t) + (Math.random() - .5) * j, lerp(y1, y2, t) + (Math.random() - .5) * j); } ctx.lineTo(x2, y2); }
   function draw(now) {
     const dt = Math.min(.05, (now - last) / 1000 || 0), T = now / 1000; last = now; const a = cam - 40, b = cam + W + 40;
@@ -311,15 +311,15 @@ function aboutMotion() {
     ctx.globalCompositeOperation = 'lighter'; const f = Math.min(front, b);
     if (f > a) for (let k = 0; k < 3; k++) {
       const fl = .86 + .14 * Math.sin(T * 41 + k * 2.1) * Math.sin(T * 17 + k);
-      for (const z of [0, 2]) { trace(k, a, f, z); st(`rgba(249,29,29,${.07 * fl})`, 24); st(`rgba(249,29,29,${.16 * fl})`, 11); st(`rgba(249,29,29,${.85 * fl})`, 3); st(`rgba(255,190,180,${.55 * fl})`, 1); }
-      trace(k, a, f, 1); st(`rgba(249,29,29,${.05 * fl})`, 12); st(`rgba(249,29,29,${.4 * fl})`, 1.4);
+      for (const z of [0, 2]) { trace(k, a, f, z); st(`rgba(140,16,14,${.07 * fl})`, 24); st(`rgba(140,16,14,${.16 * fl})`, 11); st(`rgba(140,16,14,${.85 * fl})`, 3); st(`rgba(255,190,180,${.55 * fl})`, 1); }
+      trace(k, a, f, 1); st(`rgba(140,16,14,${.05 * fl})`, 12); st(`rgba(140,16,14,${.4 * fl})`, 1.4);
       // surges, phase-shifted by a third like a three-phase supply
       const gap = 330, sp = 520, off = ((T * sp) + k * gap / 3) % gap;
-      for (let x = Math.floor(a / gap) * gap + off; x < f; x += gap) { if (x < start) continue; const x0 = Math.max(start, x - 78); trace(k, x0, x); st('rgba(249,29,29,.35)', 9); trace(k, Math.max(start, x - 46), x); st('rgba(255,235,230,.95)', 2.2); glow(x, yAt(k, x), 17, .75); }
+      for (let x = Math.floor(a / gap) * gap + off; x < f; x += gap) { if (x < start) continue; const x0 = Math.max(start, x - 78); trace(k, x0, x); st('rgba(140,16,14,.35)', 9); trace(k, Math.max(start, x - 46), x); st('rgba(255,235,230,.95)', 2.2); glow(x, yAt(k, x), 17, .75); }
     }
     if (front > a && front < b && p > .001 && !reduced) {
       const ys = [0, 1, 2].map(k => yAt(k, front)); glow(front, ys[1], 120 + Math.random() * 26, .5);
-      for (let k = 0; k < 3; k++) { glow(front, ys[k], 30, 1); if (Math.random() < .8) { const an = Math.random() * 6.283, r = 22 + Math.random() * 54; arc(front, ys[k], front + Math.cos(an) * r, ys[k] + Math.sin(an) * r, 15); st('rgba(249,40,40,.5)', 4); st('rgba(255,240,236,.9)', 1.1); } }
+      for (let k = 0; k < 3; k++) { glow(front, ys[k], 30, 1); if (Math.random() < .8) { const an = Math.random() * 6.283, r = 22 + Math.random() * 54; arc(front, ys[k], front + Math.cos(an) * r, ys[k] + Math.sin(an) * r, 15); st('rgba(140,16,14,.5)', 4); st('rgba(255,240,236,.9)', 1.1); } }
       if (Math.abs(ys[0] - ys[2]) < 90 || Math.random() < .25) { arc(front - 4, ys[0], front - 4, ys[2], 16); st('rgba(255,225,220,.7)', 1); }
       if (Math.random() < .5) burst(front, ys[Math.random() * 3 | 0], 1);
     }
