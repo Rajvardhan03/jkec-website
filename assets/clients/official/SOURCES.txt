@@ -1,0 +1,39 @@
+JKEC CLIENT LOGO COLLECTION
+9 client organisations + one official RHB header variant.
+
+All images were retrieved as existing standalone assets. No manual cropping, redrawing, recolouring or AI generation was applied. Image search may deliver a resized or re-encoded copy of a source file; the original dimensions of the retrieved assets have been retained.
+
+Filenames | Dimensions | Source and verification
+
+JDA.png | 512 x 512 | Official JDA ePass portal
+https://epass.jaipurjda.org/assets/img/jda.png
+
+JVVNL.png | 274 x 301 | Direct download from JVVNL's BillDesk payment portal
+https://pay.billdesk.com/instapay-assets/images/logos/rvvnljp.png
+
+JDVVNL.jpg | 400 x 400 | Publicly displayed logo on Mangal Electrical Industries' site; not verified as a direct issuer-hosted file
+https://mangals.com/images/logo-JDVVNL.png
+
+RVPN.png | 500 x 500 | Publicly displayed Rajasthan Transco logo from SMEST issuer asset; not verified as a direct issuer-hosted file
+https://smest.in/_next/image?q=75&url=https%3A%2F%2Fissuer-master-article-logos.s3.ap-south-1.amazonaws.com%2FRajasthanRajyaVidyutPrasaranNigam.png&w=3840
+
+WCR-Indian-Railways.jpg | 634 x 600 | Official Indian Railways portal; shared Indian Railways emblem, not a WCR-specific logo.
+https://slam.indianrail.gov.in/SLAM/App_Themes/CSS/assets/img/railwaylogo.png
+
+PWD.jpg | 512 x 512 | Publicly displayed logo on TexelGroup's client page; not verified as a direct Rajasthan PWD-issued file
+https://www.texelgroup.com/data/clients/thumbs/1693037771pwd_TEXEL_CLIENT.png
+
+RSRDC.png | 400 x 400 | Public profile branding from RSRDC's X account; account ownership not independently verified
+https://x.com/RSRDCrajathan
+https://pbs.twimg.com/profile_images/1560348578639679488/rEK-d7rL.jpg
+
+RHB.png | 150 x 150 | Existing colour asset on JKEC's legacy website. The hosted thumbnail is low-resolution; no additional cropping or enhancement was done.
+https://i0.wp.com/jkec1981.com/wp-content/uploads/2025/07/images.jpeg?resize=150%2C150&ssl=1
+
+RHB-official-header.png | 69 x 67 | Direct official Rajasthan Housing Board website header alternative (transparent/light version; for dark backgrounds)
+https://rhb.rajasthan.gov.in/content/dam/rhb/images/dep-logo.png
+
+RIICO.jpg | 1278 x 926 | Rajasthan government hosted RIICO logo
+https://rhb.rajasthan.gov.in/content/dam/rhb/images/riico.jpeg
+
+Before publishing, verify the current branding and permissions with the respective organisations where required. The third-party logo assets are clearly marked above.

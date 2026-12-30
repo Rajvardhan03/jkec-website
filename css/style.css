@@ -321,7 +321,8 @@ form{background:#fff;color:#000;padding:clamp(24px,3.2vw,56px)}form h3{font-size
 .cl-track{display:flex;list-style:none;margin:0;padding:0;will-change:transform}
 .cl-track li{flex:0 0 calc(100% / var(--v));display:flex;align-items:center;justify-content:center;height:clamp(104px,8.4vw,132px)}
 .cl-track img{height:clamp(96px,7.8vw,124px);width:auto;max-width:88%;object-fit:contain;user-select:none}
-.cl-track img.cl-tight{transform:scale(.8)} /* full-bleed marks, sized down to sit level with the padded ones */
+.cl-track img.cl-tight{transform:scale(.8)}
+.cl-track img[src*="official/rvpn"],.marquee--logos img[src*="official/rvpn"]{scale:1.75} /* full-bleed marks, sized down to sit level with the padded ones */
 @media(max-width:1100px){.cl-view{--v:3}}
 @media(max-width:600px){.cl-view{--v:2}.cl-track img{height:clamp(84px,25vw,104px)}.cl-track li{height:clamp(92px,27vw,112px)}}
 @media(prefers-reduced-motion:reduce){.cl-view{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.cl-track li{scroll-snap-align:start}}
